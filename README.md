@@ -1,5 +1,9 @@
 # Cinelista
 
+[![CI/CD](https://github.com/DykstraBruno/cinelista/actions/workflows/main.yml/badge.svg)](https://github.com/DykstraBruno/cinelista/actions/workflows/main.yml)
+
+**Site publicado:** <https://dykstrabruno.github.io/cinelista/>
+
 Catálogo de filmes em cartaz no estilo dos sites oficiais de cinema,
 construído com **Next.js (App Router)**. Exibe os filmes em cartaz e as
 próximas estreias em uma grade de pôsteres e gera uma página de detalhe
@@ -32,12 +36,15 @@ data/
   filmes.json              catálogo de filmes
 lib/
   filmes.ts                acesso aos dados e formatadores
+tests/                     testes automatizados (Vitest)
+.github/workflows/
+  main.yml                 pipeline de CI/CD
 ```
 
 ## Rodando localmente
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
@@ -50,8 +57,31 @@ npm run build
 npm start
 ```
 
-## Deploy
+Para validar o código, como a pipeline faz:
 
-O projeto está publicado na [Vercel](https://vercel.com). Para implantar,
-conecte este repositório na Vercel — o build padrão (`next build`) já
-gera as páginas estáticas de cada filme automaticamente.
+```bash
+npm run lint
+npm run test
+```
+
+## Pipeline de CI/CD
+
+O workflow [`main.yml`](.github/workflows/main.yml) roda no GitHub Actions
+a cada push ou pull request na branch `main`:
+
+1. **CI**: instala as dependências (`npm ci`) e executa lint
+   (`npm run lint`), testes (`npm run test`) e build (`npm run build`).
+2. **CD**: somente em push e se o CI passar, publica o site no GitHub Pages.
+
+O histórico de execuções fica na
+[aba Actions](https://github.com/DykstraBruno/cinelista/actions).
+
+### Secrets e variáveis
+
+- `GITHUB_TOKEN`: autentica o deploy. O GitHub gera esse secret
+  automaticamente a cada execução, então não é preciso cadastrá-lo.
+- `PAGES_BASE_PATH`: definida no próprio workflow. Ativa a exportação
+  estática do Next.js com o caminho `/cinelista` usado pelo GitHub Pages.
+
+Para usar a pipeline em um fork, selecione **GitHub Actions** em
+**Settings → Pages → Source**.
